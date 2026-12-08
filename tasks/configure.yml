@@ -19,7 +19,7 @@
 
 - name: Configure Puppet Server JVM
   ansible.builtin.lineinfile:
-    path: /etc/default/puppetserver
+    path: "{{ puppetserver_environment_file }}"
     regexp: '^JAVA_ARGS='
     line: >-
       JAVA_ARGS="{% if puppetserver_java_min_heap %}

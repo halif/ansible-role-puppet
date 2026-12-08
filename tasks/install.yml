@@ -1,14 +1,28 @@
 ---
-- name: Install Puppet Server
+- name: Install Puppet Server on Debian
   ansible.builtin.apt:
     name: "{{ puppetserver_package_name }}"
     state: present
     update_cache: true
+  when: ansible_os_family == "Debian"
 
-- name: Install Puppet Agent
+- name: Install Puppet Agent on Debian
   ansible.builtin.apt:
-    name: puppet-agent
+    name: "{{ puppetagent_package_name }}"
     state: present
+  when: ansible_os_family == "Debian"
+
+- name: Install Puppet Server on RedHat
+  ansible.builtin.dnf:
+    name: "{{ puppetserver_package_name }}"
+    state: present
+  when: ansible_os_family == "RedHat"
+
+- name: Install Puppet Agent on RedHat
+  ansible.builtin.dnf:
+    name: "{{ puppetagent_package_name }}"
+    state: present
+  when: ansible_os_family == "RedHat"
 
 - name: Create Puppet command symlink
   ansible.builtin.file:
