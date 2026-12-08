@@ -43,10 +43,12 @@ puppet_release_package_path: >-
 
 # RPM release package
 puppet_rpm_release_package_url: >-
-  {{ puppet_yum_repository_url }}/puppet{{ puppet_version }}-release-el-{{ ansible_distribution_major_version }}.noarch.rpm
+  {{ puppet_yum_repository_url }}/puppet{{ puppet_version }}-release-el-
+  {{ ansible_distribution_major_version }}.noarch.rpm
 
 puppet_rpm_release_package_path: >-
-  /tmp/puppet{{ puppet_version }}-release-el-{{ ansible_distribution_major_version }}.noarch.rpm
+  /tmp/puppet{{ puppet_version }}-release-el-
+  {{ ansible_distribution_major_version }}.noarch.rpm
 
 # Repository management
 puppet_manage_repository: true
@@ -55,7 +57,9 @@ puppet_dnf_update_cache: true
 
 # Puppet Server JVM configuration
 puppetserver_environment_file: >-
-  {{ '/etc/default/puppetserver' if ansible_os_family == 'Debian' else '/etc/sysconfig/puppetserver' }}
+  {{ '/etc/default/puppetserver'
+  if ansible_os_family == 'Debian'
+  else '/etc/sysconfig/puppetserver' }}
 
 puppetserver_java_min_heap: ""
 puppetserver_java_max_heap: ""
