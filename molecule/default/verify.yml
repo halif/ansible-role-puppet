@@ -106,3 +106,17 @@
         state: started
         timeout: 120
         delay: 2
+
+
+    - name: Check Puppet CLI version
+      ansible.builtin.command:
+        cmd: /opt/puppetlabs/bin/puppet --version
+      register: puppet_cli_version
+      changed_when: false
+
+    - name: Verify Puppet CLI
+      ansible.builtin.assert:
+        that:
+          - puppet_cli_version.rc == 0
+          - puppet_cli_version.stdout | length > 0
+        fail_msg: "Puppet CLI is not available"

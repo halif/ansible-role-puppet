@@ -1,0 +1,39 @@
+---
+- name: Validate RHEL distribution
+  ansible.builtin.assert:
+    that:
+      - ansible_distribution_major_version in puppet_supported_el_versions
+    fail_msg: >-
+      Unsupported RedHat distribution:
+      {{ ansible_distribution }}
+      {{ ansible_distribution_major_version }}.
+      Supported EL versions:
+      {{ puppet_supported_el_versions | join(', ') }}
+
+- name: Install required DNF packages
+  ansible.builtin.dnf:
+    name:
+      - ca-certificates
+    state: present
+
+- name: Download Puppet repository RPM
+  ansible.builtin.get_url:
+    url: "{{ puppet_rpm_release_package_url }}"
+    dest: "{{ puppet_rpm_release_package_path }}"
+    mode: "0644"
+
+- name: Import Puppet repository GPG key
+  ansible.builtin.rpm_key:
+    key: "{{ puppet_rpm_gpg_key_url }}"
+    state: present
+
+- name: Install Puppet repository RPM
+  ansible.builtin.dnf:
+    name: "{{ puppet_rpm_release_package_path }}"
+    state: present
+    disable_gpg_check: false
+
+- name: Refresh DNF cache
+  ansible.builtin.dnf:
+    update_cache: true
+  when: puppet_dnf_update_cache | bool
