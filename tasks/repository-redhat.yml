@@ -22,6 +22,11 @@
     dest: "{{ puppet_rpm_release_package_path }}"
     mode: "0644"
 
+- name: Import Puppet repository GPG key
+  ansible.builtin.rpm_key:
+    key: "{{ puppet_rpm_gpg_key_url }}"
+    state: present
+
 - name: Install Puppet repository RPM
   ansible.builtin.dnf:
     name: "{{ puppet_rpm_release_package_path }}"

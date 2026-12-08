@@ -72,3 +72,6 @@ puppetserver_java_extra_args:
 puppet_manage_command_symlink: true
 puppet_command_symlink: "/usr/local/bin/puppet"
 puppet_command_path: "/opt/puppetlabs/bin/puppet"
+
+# Puppet RPM GPG key
+puppet_rpm_gpg_key_url: "https://yum.puppet.com/RPM-GPG-KEY-puppet"
