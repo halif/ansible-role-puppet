@@ -1,4 +1,11 @@
 ---
+- name: Ensure Java man directory exists on Debian
+  ansible.builtin.file:
+    path: /usr/share/man/man1
+    state: directory
+    mode: "0755"
+  when: ansible_os_family == "Debian"
+
 - name: Install Puppet Server on Debian
   ansible.builtin.apt:
     name: "{{ puppetserver_package_name }}"

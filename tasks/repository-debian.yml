@@ -27,13 +27,13 @@
     deb: "{{ puppet_release_package_path }}"
     state: present
 
-- name: Ensure Puppet repository matches OS release
-  ansible.builtin.apt_repository:
-    repo: >-
-      deb [signed-by=/etc/apt/keyrings/puppetlabs-keyring.gpg]
-      {{ puppet_repository_url }}
-      {{ ansible_distribution_release }}
-      {{ puppet_repository_component }}
-    filename: "puppet{{ puppet_version }}-release"
-    state: present
-    update_cache: "{{ puppet_apt_update }}"
+# - name: Ensure Puppet repository matches OS release
+#   ansible.builtin.apt_repository:
+#     repo: >-
+#       deb [signed-by=/etc/apt/keyrings/puppetlabs-keyring.gpg]
+#       {{ puppet_repository_url }}
+#       {{ ansible_distribution_release }}
+#       {{ puppet_repository_component }}
+#     filename: "puppet{{ puppet_version }}-release"
+#     state: present
+#     update_cache: "{{ puppet_apt_update }}"
