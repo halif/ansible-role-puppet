@@ -1,55 +1,80 @@
 # Ansible Role: Puppet
 
-Ansible Galaxy role for installing and configuring the open-source Puppet Server 7 and Puppet Agent 7 on supported Ubuntu systems.
+Ansible Galaxy role for installing and configuring the open-source Puppet Server and Puppet Agent on supported Debian- and Red Hat-based systems.
+
+The role supports Ubuntu, Rocky Linux, and AlmaLinux.
 
 ## Requirements
 
 - Ansible >= 2.14
-- Ubuntu 20.04 (Focal)
-- Ubuntu 22.04 (Jammy)
-- Puppet 7 repository
-
-Molecule tests are executed in GitHub Actions.
+- Supported operating systems:
+  - Ubuntu 20.04 (Focal)
+  - Ubuntu 22.04 (Jammy)
+  - Rocky Linux 8 and 9
+  - AlmaLinux 8 and 9
+- Access to the official Puppet package repositories
 
 ## Supported platforms
 
-| Ubuntu | Codename | Puppet 7 |
-|--------|----------|----------|
-| 20.04  | Focal    | Supported |
-| 22.04  | Jammy    | Supported |
+| Operating system | Version | Package manager | Status |
+|---|---:|---|---|
+| Ubuntu | 20.04 | APT | Supported |
+| Ubuntu | 22.04 | APT | Supported |
+| Rocky Linux | 8 | DNF | Supported |
+| Rocky Linux | 9 | DNF | Supported |
+| AlmaLinux | 8 | DNF | Supported |
+| AlmaLinux | 9 | DNF | Supported |
 
-Ubuntu 24.04 is not currently supported by this role with Puppet Server 7.
+Ubuntu 24.04 is not currently supported by this role.
 
-## Role variables
+## Puppet version
 
-### Puppet version
+Puppet 7 is used by default. Puppet 8 can be selected using the `puppet_version` variable.
 
 ```yaml
 puppet_version: "7"
 ```
 
-### Puppet Server
+To use Puppet 8:
 
 ```yaml
+puppet_version: "8"
+```
+
+The role selects the appropriate Puppet repository package for the target operating system.
+
+## Role variables
+
+### Puppet version and packages
+
+```yaml
+puppet_version: "7"
 puppetserver_package_name: "puppetserver"
 puppetserver_service_name: "puppetserver"
+```
 
+### Puppet Server configuration
+
+```yaml
 puppetserver_certname: "puppet"
 puppet_environment: "production"
 puppetserver_port: 8140
 ```
 
-### Repository
+The `puppetserver_certname` value must resolve to the Puppet Server from Puppet agents and must be present in the server certificate.
+
+### Repository management
 
 ```yaml
 puppet_manage_repository: true
-puppet_apt_update: true
-
-puppet_repository_url: "https://apt.puppet.com"
-puppet_repository_component: "puppet7"
 ```
 
-The repository release package is selected automatically according to the Ubuntu distribution release.
+When enabled, the role configures the official Puppet repository for the target operating system:
+
+- APT repository on Ubuntu
+- RPM repository on Rocky Linux and AlmaLinux
+
+Repository configuration is handled automatically according to the operating system and its major version.
 
 ### JVM memory
 
@@ -74,7 +99,12 @@ puppetserver_java_extra_args:
   - "-Djruby.logger.class=com.puppetlabs.jruby_utils.jruby.Slf4jLogger"
 ```
 
-The role modifies only `JAVA_ARGS` in `/etc/default/puppetserver` and preserves the remaining package-managed configuration.
+The role configures the JVM environment using the platform-specific Puppet Server configuration file:
+
+- Ubuntu: `/etc/default/puppetserver`
+- Rocky Linux / AlmaLinux: `/etc/sysconfig/puppetserver`
+
+Only the relevant JVM arguments are modified; other package-managed settings are preserved.
 
 ### Puppet command symlink
 
@@ -86,7 +116,13 @@ puppet_command_symlink: "/usr/local/bin/puppet"
 puppet_command_path: "/opt/puppetlabs/bin/puppet"
 ```
 
-To disable it:
+This allows running Puppet commands without specifying the full installation path:
+
+```bash
+sudo puppet agent -t
+```
+
+To disable the symlink:
 
 ```yaml
 puppet_manage_command_symlink: false
@@ -101,8 +137,9 @@ puppet_manage_command_symlink: false
   become: true
 
   roles:
-    - role: ildar.puppet
+    - role: halif.puppet
       vars:
+        puppet_version: "7"
         puppetserver_certname: "puppet"
         puppet_environment: "production"
         puppetserver_java_min_heap: "512m"
@@ -113,15 +150,15 @@ puppet_manage_command_symlink: false
 
 The role:
 
-1. Validates the target Ubuntu release.
-2. Installs the required APT packages.
-3. Configures the official Puppet APT repository.
-4. Installs Puppet Server.
+1. Validates the target operating system.
+2. Configures the official Puppet package repository.
+3. Imports the Puppet repository GPG key on RPM-based systems.
+4. Installs Puppet Server and its required packages.
 5. Installs Puppet Agent.
 6. Configures `/etc/puppetlabs/puppet/puppet.conf`.
 7. Configures Puppet Server JVM arguments.
 8. Enables and starts the Puppet Server systemd service.
-9. Optionally creates `/usr/local/bin/puppet`.
+9. Optionally creates the Puppet command symlink.
 
 ## Puppet configuration
 
@@ -144,9 +181,9 @@ Values can be customized through role variables.
 
 Molecule is used for integration testing.
 
-Molecule is intentionally not required for local development. Tests are executed in GitHub Actions.
+The CI pipeline runs linting and Molecule tests through GitHub Actions.
 
-The CI pipeline runs:
+### CI checks
 
 ```text
 Lint
@@ -161,7 +198,7 @@ Molecule
   └── destroy
 ```
 
-The Molecule scenario uses Docker with Ubuntu 20.04 or Ubuntu 22.04.
+The test matrix covers the supported Ubuntu, Rocky Linux, and AlmaLinux releases.
 
 ## Local linting
 
@@ -184,42 +221,7 @@ Run Ansible linting:
 ansible-lint -c .config/ansible-lint.yml .
 ```
 
-Molecule itself is intended to run in GitHub Actions.
-
-## Repository structure
-
-```text
-.
-├── .config/
-│   ├── ansible-lint.yml
-│   └── yamllint.yml
-├── .github/
-│   └── workflows/
-│       └── ci.yml
-├── defaults/
-│   └── main.yml
-├── handlers/
-│   └── main.yml
-├── meta/
-│   └── main.yml
-├── molecule/
-│   └── default/
-│       ├── Dockerfile
-│       ├── molecule.yml
-│       ├── converge.yml
-│       └── verify.yml
-├── tasks/
-│   ├── main.yml
-│   ├── repository.yml
-│   ├── install.yml
-│   ├── configure.yml
-│   └── service.yml
-├── templates/
-│   └── puppet.conf.j2
-├── .gitignore
-├── LICENSE
-└── README.md
-```
+Molecule integration tests are executed in GitHub Actions.
 
 ## License
 
